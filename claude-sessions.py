@@ -95,6 +95,7 @@ class Session:
     session_id: str
     project_path: str
     project_key: str
+    title: str = ""
     first_message: str = ""
     last_timestamp: float = 0
     first_timestamp: float = 0
@@ -196,6 +197,8 @@ def parse_session_file(jsonl_path: Path, project_key: str) -> Session | None:
     fallback_path = decode_project_path(project_key)
     session = Session(session_id=session_id, project_path=fallback_path, project_key=project_key)
     cwd_found = False
+    custom_title = ""
+    ai_title = ""
 
     try:
         with open(jsonl_path, "r", encoding="utf-8") as fh:
@@ -233,7 +236,11 @@ def parse_session_file(jsonl_path: Path, project_key: str) -> Session | None:
 
                 session.message_count += 1
 
-                if msg_type == "user":
+                if msg_type == "custom-title":
+                    custom_title = entry.get("customTitle", "") or custom_title
+                elif msg_type == "ai-title":
+                    ai_title = entry.get("aiTitle", "") or ai_title
+                elif msg_type == "user":
                     session.user_message_count += 1
                     msg = entry.get("message", {})
                     content = msg.get("content", "")
@@ -256,6 +263,9 @@ def parse_session_file(jsonl_path: Path, project_key: str) -> Session | None:
                         session.model = msg.get("model", "")
     except Exception:
         return None
+
+    # 手动 /rename 的标题优先，其次是自动生成的标题
+    session.title = custom_title or ai_title
 
     if session.message_count == 0:
         return None
@@ -365,7 +375,8 @@ class TUI:
             q = self.search_query.lower()
             self.sessions = [
                 s for s in self.all_sessions
-                if q in s.first_message.lower()
+                if q in s.title.lower()
+                or q in s.first_message.lower()
                 or q in s.project_path.lower()
                 or q in s.session_id.lower()
             ]
@@ -450,7 +461,7 @@ class TUI:
             + " " * COL_GAP
             + pad_right("项目", COL_PROJECT)
             + " " * COL_GAP
-            + "首条消息"
+            + "会话标题"
         )
         buf.append(move(start_row, 1) + clear_line() + FG_CYAN + BOLD + hdr + RESET)
         buf.append(move(start_row + 1, 1) + clear_line() + DIM + "─" * cols + RESET)
@@ -468,7 +479,7 @@ class TUI:
 
             time_str = format_time(s.last_timestamp)
             path_str = shorten_path(s.project_path, COL_PROJECT)
-            summary = truncate_to_width(s.first_message or "(无消息)", max(10, msg_w))
+            summary = truncate_to_width(s.title or s.first_message or "(无消息)", max(10, msg_w))
 
             prefix = "▸ " if is_selected else "  "
             line = (
@@ -502,6 +513,7 @@ class TUI:
             "",
             f"  {BOLD}会话详情{RESET}",
             sep,
+            f"  {FG_CYAN}会话标题:{RESET}   {s.title or 'N/A'}",
             f"  {FG_CYAN}会话 ID:{RESET}    {s.session_id}",
             f"  {FG_CYAN}项目路径:{RESET}   {s.project_path}",
             f"  {FG_CYAN}Git 分支:{RESET}   {s.git_branch or 'N/A'}",
@@ -686,7 +698,7 @@ def main():
             active = f" {FG_GREEN}[运行中]{RESET}" if s.is_active else ""
             t = format_time(s.last_timestamp)
             p = shorten_path(s.project_path, 30)
-            m = truncate_to_width(s.first_message or "(无消息)", 50)
+            m = truncate_to_width(s.title or s.first_message or "(无消息)", 50)
             print(
                 f"  {FG_CYAN}{i+1:3}.{RESET} "
                 f"{pad_right(t, 12)}  "

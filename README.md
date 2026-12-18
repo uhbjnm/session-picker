@@ -18,7 +18,8 @@ Interactive terminal UI to browse, search and resume previous **Claude Code** / 
 
 - Interactive TUI with keyboard navigation (arrow keys, vim-style j/k)
 - CJK-aware column alignment — Chinese, Japanese, Korean characters display correctly
-- Search & filter by message content, project path, or session ID
+- Shows the session title for Claude Code (`/rename` title first, then auto-generated title, falling back to the first message)
+- Search & filter by title, message content, project path, or session ID
 - Detail view with token usage statistics
 - Auto `cd` to project directory before resuming
 - Supports both **Claude Code** and **Codex CLI**
@@ -118,7 +119,8 @@ alias cs2='python ~/.claude/scripts/claude-sessions.py --config-dir ~/.claude2 -
 
 - 交互式 TUI，支持方向键和 vim 风格 j/k 导航
 - CJK 感知的列对齐 — 中日韩字符正确显示
-- 按消息内容、项目路径或会话 ID 搜索过滤
+- Claude Code 会话显示会话标题（优先 `/rename` 设置的标题，其次自动生成的标题，都没有时显示首条消息）
+- 按标题、消息内容、项目路径或会话 ID 搜索过滤
 - 详情视图：Token 用量、持续时长等统计信息
 - 恢复会话前自动 `cd` 到对应项目目录
 - 同时支持 **Claude Code** 和 **Codex CLI**
