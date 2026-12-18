@@ -25,7 +25,7 @@ Interactive terminal UI to browse, search and resume previous **Claude Code** / 
 - Supports both **Claude Code** and **Codex CLI**
 - Works in PowerShell, bash, and zsh
 
-### Quick Install (PowerShell)
+### Quick Install (Windows, PowerShell)
 
 ```powershell
 git clone https://github.com/uhbjnm/session-picker.git
@@ -33,12 +33,23 @@ cd session-picker
 powershell -ExecutionPolicy Bypass -File install.ps1
 ```
 
-The installer will:
+Works in Windows PowerShell 5.1 and PowerShell 7 (`pwsh -File install.ps1`). The installer will:
 
 1. Detect Python 3.10+ (prompt for custom path if not found)
 2. Install `claude-sessions.py` to `~/.claude/scripts/`
 3. Install `codex-sessions.py` to `~/.codex/scripts/`
-4. Add `cs` / `csl` / `codexs` / `codexsl` functions to your PowerShell profile
+4. Ask how many Claude accounts you use (default: the existing `~/.claude2`, `~/.claude3`, …). For N ≥ 2 it also creates `claude2` / `cs2` / `csl2` … `claudeN` / `csN` / `cslN`; account N uses `~/.claudeN` as `CLAUDE_CONFIG_DIR`. An existing `claudeN` command is kept as-is
+5. Add the functions to the Windows PowerShell profile, and the PowerShell 7 profile if `pwsh` is installed, inside a `# >>> session-picker >>>` block. Re-running replaces the block; older `cs` / `codexs` definitions elsewhere in the profile are removed after saving a backup (`*.bak-<time>`)
+
+### Quick Install (Linux / macOS, bash / zsh)
+
+```bash
+git clone https://github.com/uhbjnm/session-picker.git
+cd session-picker
+bash install.sh
+```
+
+Same steps 1–4 as above (uses `python3`). The functions go into a `# >>> session-picker >>>` block in `~/.zshrc` and/or `~/.bashrc` (macOS: `~/.bash_profile`, or `~/.profile` if there is no `~/.bash_profile`), for your login shell plus whichever of these files already exist. Re-running replaces the block. Other shells (e.g. fish): use the manual setup below.
 
 ### Manual Setup
 
@@ -66,6 +77,7 @@ alias codexsl='python ~/.codex/scripts/codex-sessions.py --list'
 |---------|-------------|
 | `cs` | Interactive TUI — select and resume a Claude Code session |
 | `csl` | List all Claude Code sessions (text mode) |
+| `claudeN` / `csN` / `cslN` | Same for Claude account N (N ≥ 2, created by the installer) |
 | `codexs` | Interactive TUI — select and resume a Codex session |
 | `codexsl` | List all Codex sessions (text mode) |
 
@@ -98,7 +110,7 @@ python codex-sessions.py  [OPTIONS]
 | `--config-dir` | Claude config directory (default: `~/.claude`, `claude-sessions.py` only) |
 | `--claude-cmd` | Command used to resume (default: `claude`, `claude-sessions.py` only) |
 
-For a second Claude account with its own config dir (e.g. `CLAUDE_CONFIG_DIR=~/.claude2` launched via `claude2`):
+For a second Claude account with its own config dir (e.g. `CLAUDE_CONFIG_DIR=~/.claude2` launched via `claude2`); both installers set this up for you; by hand:
 
 ```bash
 alias cs2='python ~/.claude/scripts/claude-sessions.py --config-dir ~/.claude2 --claude-cmd claude2'
@@ -126,7 +138,7 @@ alias cs2='python ~/.claude/scripts/claude-sessions.py --config-dir ~/.claude2 -
 - 同时支持 **Claude Code** 和 **Codex CLI**
 - 兼容 PowerShell、bash、zsh
 
-### 快速安装（PowerShell）
+### 快速安装（Windows，PowerShell）
 
 ```powershell
 git clone https://github.com/uhbjnm/session-picker.git
@@ -134,12 +146,23 @@ cd session-picker
 powershell -ExecutionPolicy Bypass -File install.ps1
 ```
 
-安装脚本会自动：
+支持 Windows PowerShell 5.1 和 PowerShell 7（`pwsh -File install.ps1`）。安装脚本会自动：
 
 1. 检测 Python 3.10+（未找到时提示手动指定路径）
 2. 安装 `claude-sessions.py` 到 `~/.claude/scripts/`
 3. 安装 `codex-sessions.py` 到 `~/.codex/scripts/`
-4. 向 PowerShell Profile 添加 `cs` / `csl` / `codexs` / `codexsl` 函数
+4. 询问 Claude 账号数量（默认值为已存在的 `~/.claude2`、`~/.claude3` …）。N ≥ 2 时额外创建 `claude2` / `cs2` / `csl2` … `claudeN` / `csN` / `cslN`，账号 N 使用 `~/.claudeN` 作为 `CLAUDE_CONFIG_DIR`；已存在的 `claudeN` 命令保持不变
+5. 把函数写入 Windows PowerShell 的 Profile（已安装 `pwsh` 时也写入 PowerShell 7 的 Profile），放在 `# >>> session-picker >>>` 区块中。重复运行会替换该区块；Profile 中其他位置的旧 `cs` / `codexs` 定义会在备份（`*.bak-<时间>`）后移除
+
+### 快速安装（Linux / macOS，bash / zsh）
+
+```bash
+git clone https://github.com/uhbjnm/session-picker.git
+cd session-picker
+bash install.sh
+```
+
+步骤 1–4 与上面相同（使用 `python3`）。函数写入 `~/.zshrc` 和/或 `~/.bashrc`（macOS 为 `~/.bash_profile`，没有时用 `~/.profile`）中的 `# >>> session-picker >>>` 区块：写入登录 shell 对应的文件，以及上述文件中已存在的那些。重复运行会替换该区块。其他 shell（如 fish）请参考下方手动安装。
 
 ### 手动安装
 
@@ -167,6 +190,7 @@ alias codexsl='python ~/.codex/scripts/codex-sessions.py --list'
 |------|------|
 | `cs` | 交互式 TUI — 选择并恢复 Claude Code 会话 |
 | `csl` | 列出所有 Claude Code 会话（文本模式） |
+| `claudeN` / `csN` / `cslN` | Claude 第 N 个账号的对应命令（N ≥ 2，由安装脚本创建） |
 | `codexs` | 交互式 TUI — 选择并恢复 Codex 会话 |
 | `codexsl` | 列出所有 Codex 会话（文本模式） |
 
@@ -199,7 +223,7 @@ python codex-sessions.py  [选项]
 | `--config-dir` | Claude 配置目录（默认 `~/.claude`，仅 `claude-sessions.py`） |
 | `--claude-cmd` | 恢复会话用的命令（默认 `claude`，仅 `claude-sessions.py`） |
 
-多账号场景（例如第二个账号使用 `CLAUDE_CONFIG_DIR=~/.claude2`，通过 `claude2` 启动）：
+多账号场景（例如第二个账号使用 `CLAUDE_CONFIG_DIR=~/.claude2`，通过 `claude2` 启动）；两个安装脚本都会自动配置；手动配置：
 
 ```bash
 alias cs2='python ~/.claude/scripts/claude-sessions.py --config-dir ~/.claude2 --claude-cmd claude2'
