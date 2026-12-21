@@ -665,20 +665,36 @@ class TUI:
                     return mapping.get(ch2, "")
                 return ch
         else:
-            import tty, termios
+            import tty, termios, select, codecs
             old_settings = termios.tcgetattr(sys.stdin)
             tty.setraw(sys.stdin)
+            fd = sys.stdin.fileno()
+            decoder = codecs.getincrementaldecoder(sys.stdin.encoding or "utf-8")(errors="replace")
+
+            def getch(timeout=None):
+                # 直接读 fd、不经过 sys.stdin 的缓冲，select 才能准确判断后面还有没有字节
+                while True:
+                    if timeout is not None and not select.select([fd], [], [], timeout)[0]:
+                        return ""
+                    b = os.read(fd, 1)
+                    if not b:
+                        return ""
+                    ch = decoder.decode(b)
+                    if ch:
+                        return ch
 
             def read_key():
-                ch = sys.stdin.read(1)
+                ch = getch()
                 if ch == "\x1b":
-                    ch2 = sys.stdin.read(1)
+                    ch2 = getch(0.05)
+                    if not ch2:
+                        return "\x1b"  # 50ms 内没有后续字节 = 单独按了 Esc
                     if ch2 == "[":
-                        ch3 = sys.stdin.read(1)
+                        ch3 = getch()
                         mapping = {"A": "UP", "B": "DOWN", "C": "RIGHT", "D": "LEFT",
                                    "H": "HOME", "F": "END", "5": "PGUP", "6": "PGDN"}
                         if ch3 in ("5", "6"):
-                            sys.stdin.read(1)
+                            getch()
                         return mapping.get(ch3, "ESC")
                     return "ESC"
                 return ch
